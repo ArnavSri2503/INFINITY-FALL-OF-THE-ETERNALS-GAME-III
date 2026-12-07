@@ -1,4 +1,4 @@
-# INFINITY: FALL OF THE ETERNALS v2.0
+# INFINITY: FALL OF THE ETERNALS v3
 ### Complete 3D Action RPG for PC — Inspired by the Infinity Blade Trilogy
 
 ![Infinity Blade Homage](https://img.shields.io/badge/Platform-Windows%20PC-blue.svg)
@@ -106,7 +106,7 @@
 ## 6. PROJECT ARCHITECTURE
 
 ```text
-INFINITY -- FALL OF THE ETERNALS v0.2/
+INFINITY -- FALL OF THE ETERNALS v3/
 ├── index.html                   # Master HTML5 entry point & UI overlay layers
 ├── package.json                 # Project configuration & npm run scripts
 ├── vite.config.js               # Vite local development server config
