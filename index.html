@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INFINITY: FALL OF THE ETERNALS</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <!-- 3D Canvas Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- 2D Canvas for Glowing Swipe Blades & Trails -->
+  <canvas id="swipe-canvas"></canvas>
+
+  <!-- HTML UI Overlay -->
+  <div id="ui-root">
+
+    <!-- Top Status Bar (Persistent In Navigation) -->
+    <div id="top-status-bar" class="top-status-bar interactive-ui" style="display: none;">
+      <div style="display: flex; gap: 12px;">
+        <div class="resource-badge">
+          <span class="gold-icon">🪙</span>
+          <span id="player-gold-display">0</span>
+        </div>
+        <div class="resource-badge">
+          <span class="level-icon">⚔️</span>
+          <span>LVL <span id="player-level-display">1</span></span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button id="btn-equip-toggle" type="button" class="ib-button" style="padding: 6px 16px; font-size: 11px;">ARMORY</button>
+        <button id="btn-campaign-toggle" type="button" class="ib-button" style="padding: 6px 16px; font-size: 11px;">REALMS</button>
+        <button id="btn-settings-toggle" type="button" class="ib-button" style="padding: 6px 14px; font-size: 11px;">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="interactive-ui">
+      <div class="game-logo">
+        <h1>INFINITY</h1>
+        <h2>Fall of the Eternals</h2>
+      </div>
+      <div class="menu-options">
+        <button id="btn-menu-start" type="button" class="ib-button" style="border-color: var(--gold-primary); box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);">START CAMPAIGN</button>
+        <button id="btn-menu-campaign" type="button" class="ib-button">SELECT REALM</button>
+        <button id="btn-menu-equip" type="button" class="ib-button">SANCTUM ARMORY</button>
+        <button id="btn-menu-settings" type="button" class="ib-button">SETTINGS</button>
+      </div>
+      <div style="margin-top: 35px; font-size: 12px; color: var(--text-secondary); letter-spacing: 2px;">
+        CLICK & DRAG TO SWIPE • DEFEND & STRIKE
+      </div>
+    </div>
+
+    <!-- World Navigation HUD (Between Encounters) -->
+    <div id="world-hud" class="interactive-ui" style="display: none;">
+      <div id="waypoint-banner" class="waypoint-prompt-banner">
+        <span id="waypoint-text">Venture forth into the Shattered Citadel</span>
+      </div>
+      <div class="nav-controls">
+        <button id="btn-advance-node" type="button" class="ib-button" style="padding: 14px 45px; font-size: 16px;">ADVANCE ➔</button>
+      </div>
+    </div>
+
+    <!-- Combat HUD -->
+    <div id="combat-hud" style="display: none;">
+      <!-- Player Health Top-Left -->
+      <div class="combat-player-stats">
+        <div class="player-name-text">WARRIOR</div>
+        <div class="player-hp-frame">
+          <div id="player-hp-bar" class="player-hp-fill"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-secondary); margin-top: 2px;">
+          <span>HP</span>
+          <span id="player-hp-text">1000 / 1000</span>
+        </div>
+      </div>
+
+      <!-- Boss Health Top Center -->
+      <div class="combat-top-boss">
+        <div class="boss-title-row">
+          <span id="boss-name" class="boss-name-text">THE IRON WARDEN</span>
+          <span id="boss-phase-badge" class="boss-subtitle-text">PHASE 1</span>
+        </div>
+        <div class="boss-hp-frame">
+          <div id="boss-hp-bar" class="boss-hp-fill"></div>
+        </div>
+        <div class="boss-break-frame" title="Break / Vulnerability Gauge">
+          <div id="boss-break-bar" class="boss-break-fill"></div>
+        </div>
+      </div>
+
+      <!-- Magic / Super Ability Top Right -->
+      <div class="magic-orb-container interactive-ui">
+        <div id="magic-orb" class="magic-orb" title="Activate Magic Ability">🔥</div>
+      </div>
+
+      <!-- Center Dynamic Combat Notifications -->
+      <div id="combat-alert" class="combat-center-alert" style="display: none;">
+        <div id="combat-alert-text" class="alert-title alert-parry">PARRY!</div>
+      </div>
+
+      <!-- Bottom Defensive Controls -->
+      <div class="combat-bottom-controls interactive-ui">
+        <button id="btn-dodge-left" type="button" class="dodge-btn" title="Dodge Left (Key A)">◄</button>
+        <button id="btn-block" type="button" class="block-btn" title="Hold Shield Block (Spacebar)">
+          🛡️
+          <span id="block-counter" class="block-count">SHIELD</span>
+        </button>
+        <button id="btn-dodge-right" type="button" class="dodge-btn" title="Dodge Right (Key D)">►</button>
+      </div>
+    </div>
+
+    <!-- Equipment & Character 3D Inspector Screen -->
+    <div id="equipment-screen" class="interactive-ui" style="display: none;">
+      <div class="equip-layout">
+        <!-- 3D Inspection Left Pane -->
+        <div class="equip-viewport-pane">
+          <div class="inspect-header">
+            <h2>SANCTUM ARMORY</h2>
+            <p>Inspect & Forge Your War Panoply</p>
+          </div>
+          <div class="viewport-hint">
+            DRAG MOUSE ON CHARACTER TO ROTATE VIEW
+          </div>
+        </div>
+
+        <!-- Right Management Pane -->
+        <div class="equip-management-pane">
+          <!-- Stats Card -->
+          <div class="ib-panel stats-card">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <h3 style="letter-spacing: 2px; color: var(--gold-light);">WARRIOR ATTRIBUTES</h3>
+              <span style="font-size: 12px; color: var(--text-secondary);">BLOODLINE LVL <span id="stat-lvl">1</span></span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-label">HEALTH</div>
+                <div id="stat-val-hp" class="stat-value">1000</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">ATTACK</div>
+                <div id="stat-val-atk" class="stat-value">45</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">DEFENSE</div>
+                <div id="stat-val-def" class="stat-value">25</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">CRIT CHANCE</div>
+                <div id="stat-val-crit" class="stat-value">5%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slot Tabs -->
+          <div class="slot-tabs">
+            <button type="button" class="slot-tab active" data-slot="weapons">WEAPONS</button>
+            <button type="button" class="slot-tab" data-slot="shields">SHIELDS</button>
+            <button type="button" class="slot-tab" data-slot="armor">ARMOR</button>
+            <button type="button" class="slot-tab" data-slot="helmets">HELMETS</button>
+            <button type="button" class="slot-tab" data-slot="abilities">MAGIC</button>
+          </div>
+
+          <!-- Item Grid -->
+          <div id="inventory-grid" class="item-grid"></div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+            <button id="btn-close-equip" type="button" class="ib-button">RETURN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign Realm Selection Screen -->
+    <div id="campaign-screen" class="interactive-ui" style="display: none;">
+      <div class="campaign-header">
+        <h2>CAMPAIGN REALMS</h2>
+        <p style="color: var(--text-secondary); letter-spacing: 2px; margin-top: 4px;">Choose Your Destination Across the Shattered World</p>
+      </div>
+      <div id="campaign-levels-grid" class="levels-grid"></div>
+      <div style="display: flex; justify-content: center; margin-top: 20px;">
+        <button id="btn-close-campaign" type="button" class="ib-button">BACK</button>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="ib-panel interactive-ui" style="display: none;">
+      <h2 class="victory-title">VICTORY</h2>
+      <p id="victory-sub" style="letter-spacing: 2px; color: var(--text-secondary);">The Guardian Has Fallen</p>
+      <div class="reward-row">
+        <div class="reward-box">
+          <div style="font-size: 11px; color: var(--text-secondary);">GOLD EARNED</div>
+          <div id="victory-gold" class="reward-num">+500</div>
+        </div>
+        <div class="reward-box">
+          <div style="font-size: 11px; color: var(--text-secondary);">XP GAINED</div>
+          <div id="victory-xp" class="reward-num">+850</div>
+        </div>
+      </div>
+      <div id="victory-loot" style="font-size: 13px; color: var(--accent-blue); margin-bottom: 20px;"></div>
+      <button id="btn-victory-continue" type="button" class="ib-button">CLAIM REWARDS & CONTINUE</button>
+    </div>
+
+    <!-- Chest Loot Modal -->
+    <div id="chest-modal" class="ib-panel interactive-ui" style="display: none;">
+      <h2 class="victory-title">ANCIENT VAULT</h2>
+      <p style="letter-spacing: 2px; color: var(--text-secondary);">Relics of the Fallen Kings</p>
+      <div class="reward-row">
+        <div class="reward-box">
+          <div style="font-size: 11px; color: var(--text-secondary);">GOLD DISCOVERED</div>
+          <div id="chest-gold" class="reward-num">+250</div>
+        </div>
+      </div>
+      <div id="chest-item" style="font-size: 14px; font-weight: 700; color: var(--gold-light); margin-bottom: 24px;"></div>
+      <button id="btn-chest-claim" type="button" class="ib-button">TAKE RELICS</button>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="ib-panel interactive-ui" style="display: none;">
+      <h3 style="letter-spacing: 3px; color: var(--gold-light); margin-bottom: 16px; text-transform: uppercase;">SETTINGS</h3>
+      
+      <div class="settings-group">
+        <label class="settings-label">GRAPHICS PRESET</label>
+        <div class="preset-buttons">
+          <button type="button" class="ib-button preset-btn" data-preset="low">LOW</button>
+          <button type="button" class="ib-button preset-btn" data-preset="medium">MED</button>
+          <button type="button" class="ib-button preset-btn active" data-preset="high">HIGH</button>
+          <button type="button" class="ib-button preset-btn" data-preset="ultra">ULTRA</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">SOUND EFFECTS VOLUME</label>
+        <div class="slider-row">
+          <input type="range" id="slider-sfx" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">ORCHESTRAL MUSIC VOLUME</label>
+        <div class="slider-row">
+          <input type="range" id="slider-music" min="0" max="1" step="0.05" value="0.5">
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+        <button id="btn-close-settings" type="button" class="ib-button">CLOSE</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
